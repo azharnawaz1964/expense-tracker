@@ -116,8 +116,21 @@
         }
         form.add-form {
             display: grid;
-            grid-template-columns: 2fr 1fr 1.5fr 1.2fr auto;
+            grid-template-columns: 2fr 1fr 1.5fr 1.2fr;
             gap: 10px;
+        }
+        .receipt-upload {
+            grid-column: 1 / 4;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        .receipt-upload input[type="file"] {
+            flex: 1;
+            padding: 7px;
+            font-size: 0.85rem;
         }
         input, select, button {
             padding: 10px;
@@ -141,6 +154,17 @@
             cursor: pointer;
             font-size: 0.85rem;
         }
+        a.btn-receipt {
+            display: inline-block;
+            background: #e8f0fe;
+            color: #1a73e8;
+            padding: 5px 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        a.btn-receipt:hover { background: #d2e3fc; }
         table { width: 100%; border-collapse: collapse; }
         th, td {
             text-align: left;
@@ -159,6 +183,7 @@
         @media (max-width: 650px) {
             .summary-grid { grid-template-columns: 1fr; }
             form.add-form { grid-template-columns: 1fr; }
+            .receipt-upload { grid-column: auto; flex-direction: column; align-items: stretch; }
         }
     </style>
 </head>
@@ -209,7 +234,7 @@
     {% endif %}
 
     <div class="card">
-        <form class="add-form" action="/add" method="POST">
+        <form class="add-form" action="/add" method="POST" enctype="multipart/form-data">
             <input type="text" name="title" placeholder="Expense description (e.g., Coffee)" required>
             <input type="number" step="0.01" min="0.01" name="amount" placeholder="Amount" required>
             <select name="category">
@@ -220,6 +245,10 @@
                 <option value="Other">Other</option>
             </select>
             <input type="date" name="date" required>
+            <div class="receipt-upload">
+                <label for="receipt">Receipt (optional):</label>
+                <input type="file" id="receipt" name="receipt" accept=".png,.jpg,.jpeg,.webp,.pdf">
+            </div>
             <button type="submit" class="btn-add">Add</button>
         </form>
     </div>
@@ -233,6 +262,7 @@
                     <th>Description</th>
                     <th>Category</th>
                     <th>Amount</th>
+                    <th>Receipt</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -243,6 +273,13 @@
                     <td>{{ item.title }}</td>
                     <td><span class="badge">{{ item.category }}</span></td>
                     <td><strong>£{{ "%.2f"|format(item.amount) }}</strong></td>
+                    <td>
+                        {% if item.receipt_blob %}
+                            <a href="/receipt/{{ item.id }}" target="_blank" class="btn-receipt">View</a>
+                        {% else %}
+                            <span style="color:#999;">—</span>
+                        {% endif %}
+                    </td>
                     <td>
                         <form action="/delete/{{ item.id }}" method="POST" style="margin:0;">
                             <button type="submit" class="btn-delete">Delete</button>

@@ -26,6 +26,7 @@ jobs:
           project_id: integral-cat-517512-s7
           region: europe-west1
           source: .
+          env_vars: 'RECEIPT_BUCKET_NAME=integral-cat-517512-s7-expense-receipts'
           flags: '--allow-unauthenticated'
 
       - name: Update GitHub About URL
@@ -33,4 +34,3 @@ jobs:
           GH_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN }}
         run: |
           gh api --method PATCH "repos/${{ github.repository }}" -f homepage="${{ steps.deploy.outputs.url }}"
-
