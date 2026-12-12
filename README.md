@@ -4,9 +4,9 @@ A full-stack expense tracking and live budget monitoring application running on 
 
 ### 🚀 Live Demo
 
-[![Launch Live App](https://img.shields.io/badge/LAUNCH-LIVE%20APP-44cc11?style=for-the-badge&logo=googlecloud&logoColor=white)](https://YOUR-CLOUD-RUN-URL)
+[![Launch Live App](https://img.shields.io/badge/LAUNCH-LIVE%20APP-44cc11?style=for-the-badge&logo=googlecloud&logoColor=white)](https://expense-tracker-glfpuoiugq-ew.a.run.app)
 
-Click the badge above or navigate to: https://YOUR-CLOUD-RUN-URL
+Click the badge above or navigate to: https://expense-tracker-glfpuoiugq-ew.a.run.app
 
 ### 🛠️ Architecture
 
