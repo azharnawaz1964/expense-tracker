@@ -32,5 +32,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN }}
         run: |
-          gh repo edit "${{ github.repository }}" --homepage "${{ steps.deploy.outputs.url }}"
+          gh api --method PATCH "repos/${{ github.repository }}" -f homepage="${{ steps.deploy.outputs.url }}"
 
