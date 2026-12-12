@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Expense Tracker</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #d30d59;
+            color: #333;
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .header {
+            background: #0571dd;
+            color: rgb(240, 5, 24);
+            padding: 20px 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .header h1 { margin: 0; font-size: 1.5rem; }
+        .budget-form {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .budget-form input {
+            width: 130px;
+            padding: 8px 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        .budget-form button {
+            background: #0d47a1;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .budget-form button:hover { background: #08306b; }
+
+        /* Live Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 18px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+        .text-positive { color: #1e8e3e; }
+        .text-warning { color: #e37400; }
+        .text-danger { color: #d93025; }
+
+        /* Progress Bar */
+        .progress-container {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .progress-bar-bg {
+            background: #e9ecef;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .bg-green { background-color: #1e8e3e; }
+        .bg-amber { background-color: #f9ab00; }
+        .bg-red { background-color: #d93025; }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+        form.add-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1.5fr 1.2fr auto;
+            gap: 10px;
+        }
+        input, select, button {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        button.btn-add {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        button.btn-add:hover { background: #1557b0; }
+        button.btn-delete {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        th { color: #666; font-size: 0.85rem; text-transform: uppercase; }
+        .badge {
+            background: #e8f0fe;
+            color: #1a73e8;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        @media (max-width: 650px) {
+            .summary-grid { grid-template-columns: 1fr; }
+            form.add-form { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Cloud Expense Tracker</h1>
+        <form class="budget-form" action="/set-budget" method="POST">
+            <input type="number" step="0.01" min="0" name="budget" placeholder="Set Budget (£)" value="{{ budget if budget > 0 else '' }}" required>
+            <button type="submit">Update Budget</button>
+        </form>
+    </div>
+
+    <div class="summary-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Budget</div>
+            <div class="stat-value">£{{ "%.2f"|format(budget) }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Spent</div>
+            <div class="stat-value">£{{ "%.2f"|format(total) }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Remaining Available</div>
+            <div class="stat-value {% if remaining < 0 %}text-danger{% elif budget > 0 and remaining <= budget * 0.25 %}text-warning{% else %}text-positive{% endif %}">
+                £{{ "%.2f"|format(remaining) }}
+            </div>
+        </div>
+    </div>
+
+    {% if budget > 0 %}
+    <div class="progress-container">
+        <div class="progress-header">
+            <span>Budget Used: {{ percent_used }}%</span>
+            <span>
+                {% if remaining < 0 %}
+                    Over budget by £{{ "%.2f"|format(remaining|abs) }}
+                {% else %}
+                    £{{ "%.2f"|format(remaining) }} left to spend
+                {% endif %}
+            </span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill {% if remaining < 0 %}bg-red{% elif percent_used >= 75 %}bg-amber{% else %}bg-green{% endif %}"
+                 style="width: {{ percent_used }}%;"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <form class="add-form" action="/add" method="POST">
+            <input type="text" name="title" placeholder="Expense description (e.g., Coffee)" required>
+            <input type="number" step="0.01" min="0.01" name="amount" placeholder="Amount" required>
+            <select name="category">
+                <option value="Food & Drink">Food & Drink</option>
+                <option value="Transport">Transport</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Supplies">Supplies</option>
+                <option value="Other">Other</option>
+            </select>
+            <input type="date" name="date" required>
+            <button type="submit" class="btn-add">Add</button>
+        </form>
+    </div>
+
+    <div class="card">
+        {% if expenses %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in expenses %}
+                <tr>
+                    <td>{{ item.date }}</td>
+                    <td>{{ item.title }}</td>
+                    <td><span class="badge">{{ item.category }}</span></td>
+                    <td><strong>£{{ "%.2f"|format(item.amount) }}</strong></td>
+                    <td>
+                        <form action="/delete/{{ item.id }}" method="POST" style="margin:0;">
+                            <button type="submit" class="btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="text-align:center; color:#777;">No expenses recorded yet. Set a budget above and add your first expense!</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>
